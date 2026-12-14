@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f3ed">
+    <title>Country, Please — Guess the country</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Country, Please home"><span class="brand-mark">◎</span> country, please</a>
+        <span class="edition">A little geography game</span>
+      </header>
+
+      <section class="game-card" aria-labelledby="game-title">
+        <div class="intro">
+          <p class="eyebrow">ROUND <span id="round-number">01</span></p>
+          <h1 id="game-title">Where are we?</h1>
+          <p class="subtitle">Follow the clues. Name the country.</p>
+        </div>
+
+        <div class="status-row">
+          <span id="attempt-label" aria-live="polite">6 guesses left</span>
+          <div class="attempt-dots" id="attempt-dots" aria-label="Six guesses remaining">
+            <i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+
+        <section class="clue-panel" aria-labelledby="clue-heading">
+          <div class="clue-heading-row">
+            <div>
+              <p class="eyebrow">YOUR CLUE</p>
+              <h2 id="clue-heading">Two clues to start</h2>
+            </div>
+            <span class="clue-count" id="clue-count">01 / 03</span>
+          </div>
+          <div class="clue-content" id="clue-content" aria-live="polite"></div>
+          <p class="clue-caption" id="clue-caption"></p>
+        </section>
+
+        <form id="guess-form" class="guess-form">
+          <label for="guess-input">Your guess</label>
+          <div class="input-row">
+            <input id="guess-input" name="guess" type="text" autocomplete="off" placeholder="Type a country name…" required>
+            <button type="submit" id="guess-button">Guess <span aria-hidden="true">↗</span></button>
+          </div>
+          <p class="feedback" id="feedback" aria-live="polite">Spelling counts. You can do this.</p>
+        </form>
+
+        <section class="result" id="result" hidden aria-live="polite">
+          <p class="eyebrow" id="result-kicker"></p>
+          <h2 id="result-title"></h2>
+          <p id="result-copy"></p>
+          <button type="button" class="next-button" id="next-button">Play another round <span aria-hidden="true">→</span></button>
+        </section>
+      </section>
+      <footer>Take a guess. Take a little trip.</footer>
+    </main>
+  </body>
+</html>
