@@ -103,6 +103,66 @@ const resultKicker = document.querySelector('#result-kicker');
 const resultTitle = document.querySelector('#result-title');
 const resultCopy = document.querySelector('#result-copy');
 const nextButton = document.querySelector('#next-button');
+const scoreCard = document.querySelector('#score-card');
+const scorePips = document.querySelector('#score-pips');
+const scoreRating = document.querySelector('#score-rating');
+const statBest = document.querySelector('#stat-best');
+const statAverage = document.querySelector('#stat-average');
+const statWins = document.querySelector('#stat-wins');
+
+const STATS_KEY = 'country-please-stats';
+const ratings = {
+  1: 'First try. Impressive.',
+  2: 'Sharp eyes.',
+  3: 'Solid detective work.',
+  4: 'You got there.',
+  5: 'Close call.',
+  6: 'Saved by the last clue.'
+};
+
+// Read saved stats. If storage is blocked or the data is damaged, start fresh.
+function loadStats() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STATS_KEY));
+    if (saved && Number.isFinite(saved.wins) && Number.isFinite(saved.totalGuesses)) {
+      return { wins: saved.wins, totalGuesses: saved.totalGuesses, best: Number.isFinite(saved.best) ? saved.best : null };
+    }
+  } catch {}
+  return { wins: 0, totalGuesses: 0, best: null };
+}
+
+function saveStats(stats) {
+  try {
+    localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+  } catch {}
+}
+
+// Add this win to the saved stats and report whether it beat the old best.
+function recordWin(count) {
+  const stats = loadStats();
+  const previousBest = stats.best;
+  stats.wins += 1;
+  stats.totalGuesses += count;
+  stats.best = previousBest === null ? count : Math.min(previousBest, count);
+  saveStats(stats);
+  return { stats, isNewBest: previousBest !== null && count < previousBest };
+}
+
+function showScoreCard(count) {
+  const { stats, isNewBest } = recordWin(count);
+  scorePips.replaceChildren(...Array.from({ length: 6 }, (_, index) => {
+    const pip = document.createElement('i');
+    if (index < count - 1) pip.className = 'miss';
+    else if (index === count - 1) pip.className = 'hit';
+    return pip;
+  }));
+  scorePips.setAttribute('aria-label', `Solved on guess ${count} of 6`);
+  scoreRating.textContent = isNewBest ? `New personal best. ${ratings[count]}` : ratings[count];
+  statBest.textContent = stats.best;
+  statAverage.textContent = (stats.totalGuesses / stats.wins).toFixed(1);
+  statWins.textContent = stats.wins;
+  scoreCard.hidden = false;
+}
 
 let country = null;
 let previousCountryCode = '';
@@ -175,6 +235,7 @@ function prepareRound(isNewRound = false) {
   clueOrder = [...shuffle(['food', 'map', 'city', 'writing', 'landmark']), 'flag'];
   form.hidden = false;
   result.hidden = true;
+  scoreCard.hidden = true;
   input.disabled = false;
   guessButton.disabled = false;
   input.value = '';
@@ -325,6 +386,7 @@ function endRound(won) {
   resultCopy.textContent = won
     ? `The answer was ${country.name}. Ready for another round?`
     : `The answer was ${country.name}. Want to try another country?`;
+  if (won) showScoreCard(guesses);
   nextButton.focus();
 }
 
